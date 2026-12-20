@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavKey
+import com.example.dogbreedsgallery.ui.screens.Catalog
 import com.example.dogbreedsgallery.ui.theme.DogBreedsGalleryTheme
+import com.example.dogbreedsgallery.ui.viewmodel.BreedViewModel
+import com.example.dogbreedsgallery.ui.viewmodel.BreedViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,7 +27,7 @@ class MainActivity : ComponentActivity() {
             DogBreedsGalleryTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     MainScreen(
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
                     )
                 }
             }
@@ -32,12 +36,20 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainScreen(modifier: Modifier = Modifier){
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ){
-        Text("Dog Breeds Gallery")
+fun MainScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+
+    val breedViewModel: BreedViewModel = viewModel(
+        factory = BreedViewModelFactory(
+            AppDependencies.getRepository(context)
+        )
+    )
+
+    Box(modifier = modifier.fillMaxSize()){
+        Catalog(
+            viewModel = breedViewModel,
+            onNavigation = { }
+        )
     }
 }
 
@@ -45,6 +57,10 @@ fun MainScreen(modifier: Modifier = Modifier){
 @Composable
 fun GreetingPreview() {
     DogBreedsGalleryTheme {
-        MainScreen()
+        Scaffold { innerPadding ->
+            MainScreen(
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
     }
 }
