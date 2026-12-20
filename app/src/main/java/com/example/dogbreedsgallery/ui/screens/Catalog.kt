@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -36,6 +38,8 @@ fun Catalog(viewModel: BreedViewModel, onNavigation: (NavKey) -> Unit) {
     val breeds by viewModel.filteredBreeds.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+
+    val listState = rememberLazyListState()
 
     Column(modifier = Modifier
             .fillMaxSize()
@@ -82,6 +86,7 @@ fun Catalog(viewModel: BreedViewModel, onNavigation: (NavKey) -> Unit) {
             modifier = Modifier.weight(1f)
         ) {
             LazyColumn(
+                state = listState,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
@@ -94,6 +99,14 @@ fun Catalog(viewModel: BreedViewModel, onNavigation: (NavKey) -> Unit) {
                     BreedCard(breed) {
                         onNavigation(DetailsScreen(breed.id))
                     }
+                }
+            }
+            if (listState.firstVisibleItemIndex > 0) {
+                FloatingActionButton(
+                    onClick = { listState.requestScrollToItem(0) },
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                ) {
+                    Text("Вверх")
                 }
             }
         }
