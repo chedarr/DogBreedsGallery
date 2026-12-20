@@ -3,8 +3,9 @@ package com.example.dogbreedsgallery.data.local
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import androidx.room.Dao
 
-
+@Dao
 interface BreedDao {
     @Upsert
     suspend fun upsertBreeds(breeds: List<BreedEntity>) //добавляем и обновляем породы
@@ -23,11 +24,5 @@ interface BreedDao {
 
     @Query("UPDATE breeds SET isFavorite = NOT isFavorite WHERE id = :id")
     suspend fun toggleFavorite(id: Int) //добавление в избранное и удаление
-
-
-
-
-
-
 
 }
