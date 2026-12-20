@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,15 +47,19 @@ fun Catalog(viewModel: BreedViewModel, onNavigation: (NavKey) -> Unit) {
             )
     ) {
         Row(modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "Каталог пород",
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
             )
-
+            if (errorMessage != null) {
+                TextButton(onClick = { viewModel.refreshBreeds() }) {
+                    Text("Обновить")
+                }
+            }
             Button(onClick = { onNavigation(FavoritesScreen) })
             {
                 Text("Избранное")
@@ -80,15 +85,6 @@ fun Catalog(viewModel: BreedViewModel, onNavigation: (NavKey) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                if (errorMessage != null) {
-                    item {
-                        Button(onClick = { viewModel.refreshBreeds() })
-                        {
-                            Text("Обновить каталог")
-                        }
-                    }
-                }
-
                 if (!isLoading && breeds.isEmpty() && errorMessage == null) {
                     item {
                         Text("Породы не найдены")
