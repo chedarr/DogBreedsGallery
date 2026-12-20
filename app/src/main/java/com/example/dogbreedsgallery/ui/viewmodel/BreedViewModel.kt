@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dogbreedsgallery.data.BreedRepository
 import com.example.dogbreedsgallery.data.local.BreedEntity
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -31,6 +33,10 @@ class BreedViewModel(private val repository: BreedRepository) : ViewModel() {
     val filteredBreeds = _filteredBreeds.asStateFlow()
 
     val favoriteBreeds = repository.getFavoriteBreeds()
+    private val _breedImages = MutableStateFlow<List<String>>(emptyList())
+    val breedImages = _breedImages.asStateFlow()
+
+    private var galleryJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -90,6 +96,25 @@ class BreedViewModel(private val repository: BreedRepository) : ViewModel() {
                 throw exception
             } catch (exception: Exception) {
                 _events.emit("Не удалось изменить избранное")
+            }
+        }
+    }
+
+    fun getBreedById(id: Int): Flow<BreedEntity?> {
+        return repository.getBreedById(id)
+    }
+
+    fun loadBreedImages(breedId: Int) {
+        galleryJob?.cancel()
+        _breedImages.value = emptyList()
+
+        galleryJob = viewModelScope.launch {
+            try {
+                _breedImages.value = repository.getBreedImages(breedId)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _events.emit("Не удалось загрузить фотографии")
             }
         }
     }
