@@ -79,7 +79,7 @@ class BreedViewModel(private val repository: BreedRepository) : ViewModel() {
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                val message = "Не удалось обновить каталог: ${exception.message}"
+                val message = "Не удалось обновить каталог. Проверьте подключение к интернету."
                 _errorMessage.value = message
                 _events.emit(message)
             } finally {

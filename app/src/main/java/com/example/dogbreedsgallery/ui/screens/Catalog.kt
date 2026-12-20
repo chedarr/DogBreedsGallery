@@ -82,11 +82,9 @@ fun Catalog(viewModel: BreedViewModel, onNavigation: (NavKey) -> Unit) {
             ) {
                 if (errorMessage != null) {
                     item {
-                        Text(errorMessage.orEmpty())
-
                         Button(onClick = { viewModel.refreshBreeds() })
                         {
-                            Text("Повторить")
+                            Text("Обновить каталог")
                         }
                     }
                 }
