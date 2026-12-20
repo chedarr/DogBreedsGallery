@@ -25,4 +25,5 @@ interface BreedDao {
     @Query("UPDATE breeds SET isFavorite = NOT isFavorite WHERE id = :id")
     suspend fun toggleFavorite(id: Int) //добавление в избранное и удаление
 
+
 }
