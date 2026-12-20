@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -77,30 +76,28 @@ fun MainScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        NavDisplay(
-            modifier = Modifier.fillMaxSize(),
-            backStack = backStack,
-            onBack = onBack,
-            entryProvider = entryProvider {
-                entry<CatalogScreen> { Catalog(breedViewModel, onNavigation) }
-                entry<DetailsScreen> { key -> Details(key.breedId, breedViewModel, onBack) }
-                entry<FavoritesScreen> { Favorites(breedViewModel, onNavigation, onBack) }
+    NavDisplay(
+        modifier = modifier.fillMaxSize(),
+        backStack = backStack,
+        onBack = onBack,
+        entryProvider = entryProvider {
+            entry<CatalogScreen> { Catalog(breedViewModel, onNavigation) }
+            entry<DetailsScreen> { key -> Details(key.breedId, breedViewModel, onBack) }
+            entry<FavoritesScreen> { Favorites(breedViewModel, onNavigation, onBack) }
+        }
+    )
+    if (dialogMessage != null) {
+        AlertDialog( onDismissRequest = { dialogMessage = null },
+            title = { Text("Ошибка") },
+            text = { Text(dialogMessage.orEmpty()) },
+            confirmButton = {
+                TextButton(
+                    onClick = { dialogMessage = null }
+                ) {
+                    Text("ОК")
+                }
             }
         )
-        if (dialogMessage != null) {
-            AlertDialog( onDismissRequest = { dialogMessage = null },
-                title = { Text("Ошибка") },
-                text = { Text(dialogMessage.orEmpty()) },
-                confirmButton = {
-                    TextButton(
-                        onClick = { dialogMessage = null }
-                    ) {
-                        Text("ОК")
-                    }
-                }
-            )
-        }
     }
 }
 

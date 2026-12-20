@@ -26,8 +26,7 @@ class BreedViewModel(private val repository: BreedRepository) : ViewModel() {
     private val _events = MutableSharedFlow<String>()
     val events = _events.asSharedFlow()
 
-    private val _allBreeds = MutableStateFlow<List<BreedEntity>>(emptyList())
-    val allBreeds = _allBreeds.asStateFlow()
+    private var allBreeds = emptyList<BreedEntity>()
 
     private val _filteredBreeds = MutableStateFlow<List<BreedEntity>>(emptyList())
     val filteredBreeds = _filteredBreeds.asStateFlow()
@@ -41,7 +40,7 @@ class BreedViewModel(private val repository: BreedRepository) : ViewModel() {
     init {
         viewModelScope.launch {
             repository.getAllBreeds().collect {
-                _allBreeds.value = it
+                allBreeds = it
                 filterBreeds()
             }
         }
@@ -58,7 +57,7 @@ class BreedViewModel(private val repository: BreedRepository) : ViewModel() {
         val result = mutableListOf<BreedEntity>()
         val query = _searchQuery.value.trim()
 
-        for (breed in _allBreeds.value) {
+        for (breed in allBreeds) {
             if (breed.name.contains(query, ignoreCase = true)) {
                 result.add(breed)
             }
